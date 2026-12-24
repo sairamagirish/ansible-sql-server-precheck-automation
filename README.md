@@ -6,7 +6,7 @@
 Capture host and database health before planned OS maintenance without performing patching, rebooting, service restarts, or database modifications. AWX connects to each target, deploys the checked-in PowerShell script, runs it locally, generates an HTML report on the target, and removes the deployed script even if execution fails.
 
 ## Status and scope
-**Starter implementation, not production-certified.** The PowerShell starter covers host memory, CPU, uptime, drive-letter disks, selected pending reboot indicators, named SQL services, named-instance connectivity, database state, basic full-backup age, and optional GoldenGate `INFO ALL` raw output. AG health, SQL Agent job history, and detailed TempDB checks are **not implemented yet**; the report marks them SKIP. The original validated PowerShell v4 can replace the starter file after review. Do not interpret SKIP as PASS.
+**Considering testing this script in the lower environment and then move for production** The PowerShell starter covers host memory, CPU, uptime, drive-letter disks, selected pending reboot indicators, named SQL services, named-instance connectivity, database state, basic full-backup age, and optional Golden Gate `INFO ALL` raw output. AG health, SQL Agent job history, and detailed Temp-DB checks are **not implemented yet**; the report marks them SKIP. The original validated PowerShell v4 can replace the starter file after review. Do not interpret SKIP as PASS.
 
 ## Repository layout
 - `playbooks/windows_ping.yml`: connection smoke test
@@ -36,7 +36,6 @@ Capture host and database health before planned OS maintenance without performin
 7. Inspect job output and the generated HTML under `H:\SQLPreCheck\Reports` on the target.
 8. Review FAIL, WARN, and SKIP items before authorizing any maintenance. Expand scope only after validation.
 
-No AWX Extra Variables are required for the default setup. The job template Limit is important because `hosts: all` otherwise targets every inventory host. `serial: 1` processes one host at a time, not one host total.
 
 ## Configuration
 | Variable | Default | Meaning |
@@ -60,7 +59,6 @@ No AWX Extra Variables are required for the default setup. The job template Limi
 | GoldenGate | Raw INFO ALL only, no process status grading |
 | AG/Agent/TempDB detail | SKIP in starter; integrate tested v4 implementation |
 
-These thresholds are examples, not universal change-approval criteria. The script does not cover all mounted volumes, all reboot indicators, or all SQL configuration cases.
 
 ## Expected execution flow
 GitHub -> AWX Project Sync -> Job Template -> Windows management connection -> Copy script -> Run locally -> HTML on target -> Delete copied script -> Report summary in AWX.
@@ -71,5 +69,3 @@ GitHub -> AWX Project Sync -> Job Template -> Windows management connection -> C
 - Add Pester tests and sanitized fixture-based tests; pin dependency versions.
 - Add explicit nonzero exit on collection failures and configurable maintenance gating.
 
-## License
-No license granted by default. Add a license only after confirming organizational ownership and approval.
