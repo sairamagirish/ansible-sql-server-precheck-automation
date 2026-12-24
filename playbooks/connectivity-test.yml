@@ -1,0 +1,15 @@
+---
+- name: Test Windows SQL Server Connectivity
+  hosts: all
+  gather_facts: false
+  become: false
+
+  tasks:
+
+    - name: Test Windows connectivity
+      win_ping:
+      register: ping_result
+
+    - name: Display connectivity result
+      debug:
+        msg: "Server {{ inventory_hostname }} - {{ ping_result.ping }}"
