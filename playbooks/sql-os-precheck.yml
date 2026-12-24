@@ -1,0 +1,100 @@
+---
+- name: SQL Server OS Patching Pre-Checks
+  hosts: all
+  gather_facts: false
+  become: false
+  serial: 1
+
+  vars:
+    script_directory: 'H:\SQLPreCheck'
+    script_name: 'SQL-OS-PreCheck.ps1'
+    report_directory: 'H:\SQLPreCheck\Reports'
+    ogg_executable: 'F:\OGG\gghome\ggsci.exe'
+
+  tasks:
+
+    - name: Verify Windows connectivity
+      win_ping:
+      changed_when: false
+
+    - name: Check dbatools availability
+      win_shell: |
+        if (Get-Module -ListAvailable -Name dbatools) {
+            Write-Output "INSTALLED"
+        }
+        else {
+            Write-Output "NOT_INSTALLED"
+        }
+      register: dbatools_check
+      changed_when: false
+
+    - name: Check GoldenGate availability
+      win_shell: |
+        if (Test-Path '{{ ogg_executable }}') {
+            Write-Output "INSTALLED"
+        }
+        else {
+            Write-Output "NOT_INSTALLED"
+        }
+      register: ogg_check
+      changed_when: false
+
+    - name: Display component availability
+      debug:
+        msg:
+          - "Server: {{ inventory_hostname }}"
+          - "dbatools: {{ dbatools_check.stdout | trim }}"
+          - "GoldenGate: {{ ogg_check.stdout | trim }}"
+
+    - name: Create script directory
+      win_file:
+        path: "{{ script_directory }}"
+        state: directory
+
+    - name: Create report directory
+      win_file:
+        path: "{{ report_directory }}"
+        state: directory
+
+    - name: Execute SQL pre-check with automatic cleanup
+      block:
+
+        - name: Copy PowerShell script from GitHub project
+          win_copy:
+            src: "scripts/{{ script_name }}"
+            dest: "{{ script_directory }}\\{{ script_name }}"
+            force: true
+
+        - name: Execute SQL Server OS pre-check
+          win_shell: |
+            & '{{ script_directory }}\{{ script_name }}'
+          args:
+            executable: powershell.exe
+          register: precheck_result
+
+        - name: Display execution output
+          debug:
+            var: precheck_result.stdout_lines
+
+      always:
+
+        - name: Delete copied PowerShell script
+          win_file:
+            path: "{{ script_directory }}\\{{ script_name }}"
+            state: absent
+
+    - name: Verify generated HTML reports
+      win_find:
+        paths: "{{ report_directory }}"
+        patterns:
+          - "SQL_OS_PreCheck_*.html"
+      register: html_reports
+
+    - name: Display report summary
+      debug:
+        msg:
+          - "Server: {{ inventory_hostname }}"
+          - "dbatools: {{ dbatools_check.stdout | trim }}"
+          - "GoldenGate: {{ ogg_check.stdout | trim }}"
+          - "HTML reports found: {{ html_reports.matched }}"
+          - "Report directory: {{ report_directory }}"
