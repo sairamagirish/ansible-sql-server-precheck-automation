@@ -1,0 +1,14 @@
+---
+- name: Test Windows Server Connectivity
+  hosts: all
+  gather_facts: false
+
+  tasks:
+
+    - name: Ping Windows servers
+      win_ping:
+      register: ping_result
+
+    - name: Display connectivity result
+      debug:
+        var: ping_result
