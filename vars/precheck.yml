@@ -1,0 +1,6 @@
+---
+script_directory: 'H:\SQLPreCheck'
+script_name: 'SQL-OS-PreCheck.ps1'
+report_directory: 'H:\SQLPreCheck\Reports'
+ogg_executable: 'F:\OGG\gghome\ggsci.exe'
+trust_self_signed_certificate: true
