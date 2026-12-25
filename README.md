@@ -2,11 +2,6 @@
 
 > Centralized, read-only Windows SQL Server pre-check orchestration using GitHub, Ansible AWX, PowerShell 5.1, and dbatools.
 
-## Script Execution Workflow :
-
-
-![Workflow](Diagram/diagram.png)
-
 ## Purpose
 Capture host and database health before planned OS maintenance without performing patching, rebooting, service restarts, or database modifications. AWX connects to each target, deploys the checked-in PowerShell script, runs it locally, generates an HTML report on the target, and removes the deployed script even if execution fails.
 
