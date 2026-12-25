@@ -4,7 +4,7 @@
 
 ## Script Execution Workflow :
 
-! [This is a image ](https://github.com/sairamagirish/ansible-sql-server-precheck-automation/blob/main/Diagram%20/diagram.png)
+! [Diagram](https://github.com/sairamagirish/ansible-sql-server-precheck-automation/blob/main/Diagram%20/diagram.png)
 
 ## Purpose
 Capture host and database health before planned OS maintenance without performing patching, rebooting, service restarts, or database modifications. AWX connects to each target, deploys the checked-in PowerShell script, runs it locally, generates an HTML report on the target, and removes the deployed script even if execution fails.
